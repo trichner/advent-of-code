@@ -1,4 +1,3 @@
-
 const EXAMPLE: &str = include_str!("y26d02/example.txt");
 const INPUT: &str = include_str!("y26d02/input.txt");
 
@@ -39,7 +38,7 @@ fn part_two() {
         if count == 0 {
             continue;
         }
-        sum += (count - 1)*6 + (dist(previous, c) as u32);
+        sum += (count - 1) * 6 + (dist(previous, c) as u32);
         previous = c
     }
 
@@ -48,7 +47,6 @@ fn part_two() {
 }
 
 fn run_program(prog: Vec<Waypoint>) -> u32 {
-
     let mut pos = RED;
 
     let mut sum: u32 = 0;

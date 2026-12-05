@@ -53,7 +53,7 @@ fn part_two() {
 
 /// Whether `p` is the top-left corner of a square of side `size` with trees on all four corners.
 fn is_aligned_rect(f: &Forest, p: Vec2i, size: i32) -> bool {
-    is_rect(f,p,Vec2i { x:size, y: 0 })
+    is_rect(f, p, Vec2i { x: size, y: 0 })
 }
 
 fn is_rect(f: &Forest, p: Vec2i, size: Vec2i) -> bool {

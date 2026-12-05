@@ -34,7 +34,7 @@ fn part_two() {
 fn frequencies(input: &str) -> HashMap<i32, usize> {
     let entries = parse(input);
     entries.iter().fold(HashMap::new(), |mut acc, entry| {
-        *acc.entry(*entry).or_insert(0) +=1;
+        *acc.entry(*entry).or_insert(0) += 1;
         acc
     })
 }

@@ -1,16 +1,82 @@
-use std::collections::HashSet;
-
-const EXAMPLE: &str = include_str!("y26d05/example.txt");
-const INPUT: &str = include_str!("y26d05/input.txt");
+use std::collections::{HashSet, VecDeque};
 
 fn main() {
     part_one();
-    // part_two();
+    part_two();
+}
+
+#[derive(Clone, Copy)]
+enum Op {
+    Oct,
+    Sub19,
+    In9,
+    Div3,
+    Sub05,
+    Mul9,
+    Bksp,
+    Mul7,
+    In4,
+}
+
+const ALL_OPS: [Op; 9] = [
+    Op::Oct,
+    Op::Sub19,
+    Op::In9,
+    Op::Div3,
+    Op::Sub05,
+    Op::Mul9,
+    Op::Bksp,
+    Op::Mul7,
+    Op::In4,
+];
+
+const MAX_DISPLAY: i64 = 9999;
+
+fn successors(n: i64) -> impl Iterator<Item = i64> {
+    ALL_OPS.iter().filter_map(move |&op| {
+        // skip no-ops and values beyond the display
+        Some(apply(op, n)).filter(|&next| next != n && next <= MAX_DISPLAY)
+    })
+}
+
+fn apply(op: Op, n: i64) -> i64 {
+    match op {
+        Op::Oct => format!("{n:o}").parse().unwrap(),
+        Op::Sub19 => substitute(n, '1', '9'),
+        Op::In9 => n * 10 + 9,
+        Op::Div3 => n / 3,
+        Op::Sub05 => substitute(n, '0', '5'),
+        Op::Mul9 => n * 9,
+        Op::Bksp => n / 10,
+        Op::Mul7 => n * 7,
+        Op::In4 => n * 10 + 4,
+    }
+}
+
+fn substitute(n: i64, target: char, value: char) -> i64 {
+    n.to_string()
+        .chars()
+        .map(|c| if c == target { value } else { c })
+        .collect::<String>()
+        .parse()
+        .unwrap()
 }
 
 fn part_one() {
-    let mut reachable = HashSet::new();
-    microwave(&mut reachable, FancyMicrowave::new(), 3);
+    let mut reachable: HashSet<i64> = HashSet::from([0]);
+    let mut frontier = vec![0];
+
+    for _ in 0..3 {
+        let mut next_frontier = Vec::new();
+        for current in frontier {
+            for next in successors(current) {
+                if reachable.insert(next) {
+                    next_frontier.push(next);
+                }
+            }
+        }
+        frontier = next_frontier;
+    }
 
     let sum = reachable.iter().sum::<i64>();
 
@@ -19,100 +85,19 @@ fn part_one() {
 }
 
 fn part_two() {
-    let input = parse(INPUT);
+    let mut reachable: HashSet<i64> = HashSet::from([0]);
+    let mut candidates: VecDeque<i64> = VecDeque::from([0]);
 
-    let sum = 0;
+    while let Some(current) = candidates.pop_front() {
+        for next in successors(current) {
+            if reachable.insert(next) {
+                candidates.push_back(next);
+            }
+        }
+    }
+
+    let sum = reachable.iter().sum::<i64>();
 
     println!("{sum:?}");
-    assert_eq!(sum, 0);
-}
-
-fn parse(input: &str) -> &str {
-    input.trim()
-}
-
-fn example_microwave(reachable: &mut HashSet<i64>, current: FancyMicrowave, depth: usize) {
-    reachable.insert(current.state);
-    if depth == 0 {
-        return;
-    }
-
-    let next_depth = depth - 1;
-    example_microwave(reachable, current.input(9), next_depth);
-    example_microwave(reachable, current.mul(9), next_depth);
-    example_microwave(reachable, current.div(2), next_depth);
-    example_microwave(reachable, current.substitute('1', '9'), next_depth);
-    example_microwave(reachable, current.oct(), next_depth);
-    example_microwave(reachable, current.bksp(), next_depth);
-}
-
-fn microwave(reachable: &mut HashSet<i64>, current: FancyMicrowave, depth: usize) {
-    reachable.insert(current.state);
-    if depth == 0 {
-        return;
-    }
-
-    let next_depth = depth - 1;
-    microwave(reachable, current.oct(), next_depth);
-    microwave(reachable, current.substitute('1', '9'), next_depth);
-    microwave(reachable, current.input(9), next_depth);
-    microwave(reachable, current.div(3), next_depth);
-    microwave(reachable, current.substitute('0', '5'), next_depth);
-    microwave(reachable, current.mul(9), next_depth);
-    microwave(reachable, current.bksp(), next_depth);
-    microwave(reachable, current.mul(7), next_depth);
-    microwave(reachable, current.input(4), next_depth);
-}
-
-struct FancyMicrowave {
-    state: i64,
-}
-
-impl FancyMicrowave {
-    fn new() -> Self {
-        return Self { state: 0 };
-    }
-
-    fn input(&self, value: i64) -> Self {
-        FancyMicrowave {
-            state: self.state * 10 + value,
-        }
-    }
-
-    fn mul(&self, value: i64) -> Self {
-        FancyMicrowave {
-            state: self.state * value,
-        }
-    }
-
-    fn bksp(&self) -> Self {
-        FancyMicrowave {
-            state: self.state / 10,
-        }
-    }
-
-    fn div(&self, value: i64) -> Self {
-        FancyMicrowave {
-            state: self.state / value,
-        }
-    }
-
-    fn substitute(&self, target: char, value: char) -> Self {
-        let digits: String = self
-            .state
-            .to_string()
-            .chars()
-            .map(|c| if c == target { value } else { c })
-            .collect();
-
-        FancyMicrowave {
-            state: digits.parse().unwrap(),
-        }
-    }
-
-    fn oct(&self) -> Self {
-        FancyMicrowave {
-            state: format!("{:o}", self.state).parse::<i64>().unwrap(),
-        }
-    }
+    assert_eq!(sum, 38265882);
 }
